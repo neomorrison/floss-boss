@@ -37,15 +37,30 @@ function ensureContext(): AudioContext {
   return ctx;
 }
 
+/** Debug/harness only: the master gain right now (0 while the mix is muted), or null before init(). */
+export function masterLevel(): number | null {
+  return ctx ? masterGain.gain.value : null;
+}
+
 /** Debug/harness only: the live AudioContext state, or 'none' before init(). */
 export function contextState(): AudioContextState | 'none' {
   return ctx?.state ?? 'none';
 }
 
+// Reasons the whole mix is silenced right now (a host page that asked for silence, a full-screen break).
+// The player's volume settings are untouched: the mix comes back as soon as the last reason is lifted.
+const mutes = new Set<string>();
+
+/** Silence or restore the whole mix for a named reason. Reasons stack. */
+export function mute(reason: string, on: boolean): void {
+  if (on) mutes.add(reason); else mutes.delete(reason);
+  applySettings();
+}
+
 function applySettings(): void {
   if (!ctx) return;
   const s = loadSettings();
-  masterGain.gain.value = s.master;
+  masterGain.gain.value = mutes.size ? 0 : s.master;
   musicGain.gain.value = s.music;
   sfxGain.gain.value = s.sfx;
 }
@@ -223,13 +238,13 @@ export function init(): void {
   }
 
   if (typeof window !== 'undefined') {
+    // Kept for the whole session, not only until the first unlock: iOS puts the context back to
+    // "suspended" or "interrupted" after a phone call or an app switch, and only a real gesture revives it.
     const tryResume = () => {
       const c = ensureContext();
-      if (c.state === 'running') { removeUnlock(); return; }
-      c.resume().catch(() => {});
+      if (c.state !== 'running' && !document.hidden) c.resume().catch(() => {});
     };
     const events: (keyof WindowEventMap)[] = ['touchend', 'pointerup', 'click', 'keydown'];
-    const removeUnlock = () => events.forEach((e) => window.removeEventListener(e, tryResume));
     events.forEach((e) => window.addEventListener(e, tryResume, { passive: true }));
   }
 }

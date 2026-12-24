@@ -105,12 +105,17 @@ function showScreen(name: ScreenName, params: Record<string, unknown>): void {
 
 // ------------------------------------------------------------------ loop
 let last = 0;
+let loopPaused = false;
+/** Freeze the game: no screen gets a frame (so no game clock, no clinic animation) until it is lifted. */
+export function setLoopPaused(p: boolean): void {
+  loopPaused = p;
+}
 function startLoop(): void {
   const step = (now: number) => {
     requestAnimationFrame(step);
     const dt = last ? Math.min(0.1, Math.max(0, (now - last) / 1000)) : 0;
     last = now;
-    if (current?.frame) {
+    if (current?.frame && !loopPaused) {
       try { current.frame(dt); } catch (e) { console.error('[ui] frame', e); }
     }
   };

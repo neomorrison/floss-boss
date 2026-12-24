@@ -7,6 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:crazygames": "tsc --noEmit && vite build --mode crazygames && node tools/check-builds.mjs crazygames",
+    "build:crazygames:basic": "tsc --noEmit && vite build --mode crazygames-basic && node tools/check-builds.mjs crazygames-basic",
+    "check:builds": "node tools/check-builds.mjs",
     "build:fast": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

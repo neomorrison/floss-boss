@@ -28,6 +28,7 @@ import { claimGoal as claim } from './goals';
 import * as city from './city';
 import * as finale from './finale';
 import * as difficulty from './difficulty';
+import { addCash } from './internal';
 
 // ------------------------------------------------------------------ lifecycle
 /** A fresh game in the school phase at day 1, 8:00. `difficulty` (DESIGN 11.5) defaults to 'standard'.
@@ -238,6 +239,9 @@ export function forecast(state: GameState, clinicIndex: number): { demand: numbe
 export function valuation(state: GameState): number { return prog.valuation(state); }
 /** Offline earnings on load (DESIGN 8.9); applies the credit and returns the report, or null. */
 export function applyOffline(state: GameState, nowMs: number): OfflineReport | null { return sel.applyOffline(state, nowMs); }
+/** Extra income granted from outside the day's own books (a doubled tip, a welcome-back bonus). It is
+ * booked as an ordinary ledger line under `label`, so cash still equals the ledger. */
+export function addBonus(state: GameState, amount: number, label: string): void { if (amount > 0) addCash(state, amount, label); }
 /** Short product-voice hint for what to do next (hub tip line). */
 export function nextHint(state: GameState): string { return sel.nextHint(state); }
 /** Accepted add-ons of a patient that the sim would bill (for UI previews). */

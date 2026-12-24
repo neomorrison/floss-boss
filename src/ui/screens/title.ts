@@ -1,6 +1,7 @@
 // Title: Continue / Load game, the Saves picker, New game and Settings over the title art (CSS gradient
 // fallback). Up to SLOT_COUNT careers live side by side (src/core/save.ts); this screen is the only place
 // that switches which one is active.
+import { BRAND } from '../../core/brand';
 import { probeImage } from '../img';
 import { money } from '../../core/format';
 import { activeSlot, deleteSave, listSlots, type SlotId, type SlotInfo } from '../../core/save';
@@ -22,7 +23,8 @@ import { avatarPortrait } from '../portrait';
 import { btn } from '../widgets';
 
 let preloaded = false;
-function preload(): void {
+/** Fetch the 3D chunks and the sounds in the background (once). */
+export function preload(): void {
   if (preloaded) return;
   preloaded = true;
   const safe = (fn: () => Promise<unknown>) => { try { fn().catch(() => undefined); } catch { /* not built */ } };
@@ -196,10 +198,10 @@ export function titleScreen(): Screen {
     titleBackdrop(),
     h('div.title-center',
       h('div.title-logo', logo('lg')),
-      h('p.title-tagline', 'Scrape tartar. Polish smiles. Build a dental empire.'),
+      h('p.title-tagline', BRAND.tagline),
       actions,
     ),
-    h('div.title-foot', 'Floss Boss  ·  v1.0'),
+    h('div.title-foot', `${BRAND.name}  ·  v${BRAND.version}`),
   );
   return { name: 'title', el, dispose() { /* static */ } };
 }

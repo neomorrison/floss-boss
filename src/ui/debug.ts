@@ -1,4 +1,5 @@
 // window.__fb debug hooks for headless tests (ARCHITECTURE "Debug hooks"). Available in every build.
+import { debugContextState, debugMasterLevel } from '../audio';
 import { bus } from '../core/bus';
 import { store } from '../core/store';
 import type { BonusId, CaseSpecial, CaseType, CleanResult, Difficulty, DistrictState, EquipId, FinaleState, GameState, HandsOnPayout, OfficeTierId, PendingEvent, SimEvent, Speed, TwistId } from '../core/types';
@@ -500,6 +501,8 @@ export function installDebug(): void {
       store.commit();
       return p.id;
     },
+    /** The audio context state and the master gain (0 while the mix is muted). */
+    audio() { return { state: debugContextState(), level: debugMasterLevel() }; },
     clean(patientId?: string) {
       if (!store.loaded) return null;
       const s = store.state;

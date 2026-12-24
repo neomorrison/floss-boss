@@ -1,5 +1,6 @@
 // Settings: volumes, quality, reduced motion, haptics, hints, game options (auto-pause, huddle, auto-raise),
 // save export/import, reset.
+import { BRAND } from '../../core/brand';
 import { activeSlot, deleteSave, exportSave, importSave, saveGame } from '../../core/save';
 import { store } from '../../core/store';
 import { go } from '../app';
@@ -113,7 +114,7 @@ export function settingsContent(inGame: boolean, rerender: () => void): HTMLElem
       btn('Back to title', { variant: 'ghost', icon: 'home', onClick: () => { persist(); go('title'); } }),
       btn('Delete save', { variant: 'danger', icon: 'trash', onClick: doReset }),
     ) : null,
-    h('div.settings-foot.tiny.faint', 'Floss Boss v1.0  ·  Made with three.js'),
+    h('div.settings-foot.tiny.faint', `${BRAND.name} v${BRAND.version}  ·  Made with three.js`),
   );
 }
 

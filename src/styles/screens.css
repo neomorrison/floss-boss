@@ -133,3 +133,72 @@
   .title-tooth:nth-child(3) { bottom: 5%; left: 6%; width: 50px; height: 50px; }
   .title-tooth:nth-child(4) { bottom: 6%; right: 5%; width: 70px; height: 70px; }
 }
+
+/* portrait title with the painted art: the tagline sits on the character, so it gets its own plate */
+@media (max-aspect-ratio: 5/4) {
+  .title-screen:has(.title-bg.has-art) .title-tagline { padding: 7px 14px; border-radius: 16px; background: rgba(255, 255, 255, .86); box-shadow: var(--sh-1); text-shadow: none; }
+}
+
+/* ------------------------------------------------------------ short landscape frames (phones on their side, small embeds such as 800x450):
+   the cards tighten up so the primary button shows without scrolling */
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  .title-center { gap: 10px; padding-top: calc(var(--safe-t) + 12px); padding-bottom: calc(var(--safe-b) + 34px); }
+  .logo-lg { --lz: clamp(46px, 17vh, 96px); }
+  /* Continue keeps the full width; the other buttons pair up so four of them still fit under the logo */
+  .title-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-top: 4px; }
+  .title-actions > .btn-primary, .title-actions > :last-child:nth-child(even) { grid-column: 1 / -1; }
+  .title-actions .btn-lg { min-height: 50px; padding: 8px 14px 10px; font-size: 19px; }
+  .title-actions .btn-lg .icon { width: 22px; height: 22px; }
+  .title-actions .btn .btn-sub { margin-top: 1px; }
+  .title-tagline { font-size: 15px; }
+  .title-foot { bottom: calc(var(--safe-b) + 8px); }
+
+  .newgame-wrap, .school-wrap { padding: calc(var(--safe-t) + 10px) 12px calc(var(--safe-b) + 10px); }
+  .newgame-card, .school-card { padding: 16px 22px 18px; gap: 10px; }
+  .newgame-card h2, .school-card h2 { font-size: 26px; margin-top: -6px; }
+  .newgame-card .btn-lg, .school-card .btn-lg { min-height: 52px; padding: 10px 24px 12px; font-size: 20px; }
+
+  .school-card { width: min(600px, 100%); }
+  .school-patient { padding: 8px 12px; gap: 12px; }
+  .school-patient .portrait { --pz: 52px !important; }
+  .school-patient-name { font-size: 18px; }
+  .school-goals { gap: 6px 12px; }
+  .school-goals li { font-size: 14px; }
+  .school-goal-icon { width: 32px; height: 32px; border-radius: 10px; }
+  .school-goal-icon .icon { width: 19px; height: 19px; }
+
+  /* new game in two columns: name and look on the left, difficulty on the right */
+  .newgame-card, .newgame-card.has-legacy { width: min(780px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; row-gap: 10px; align-content: start; }
+  .newgame-card > * { grid-column: 1 / -1; }
+  .newgame-card > .field:nth-child(3), .newgame-card > .field:nth-child(4) { grid-column: 1; }
+  .newgame-card > .field:nth-child(5) { grid-column: 2; grid-row: 3 / span 2; }
+  .newgame-card .field { gap: 4px; }
+  .newgame-card .input { min-height: 46px; padding: 8px 14px; font-size: 18px; }
+  .newgame-card .avatar-grid { gap: 8px; }
+  .newgame-card .avatar-tile { border-radius: 20px; padding: 4px; }
+  .newgame-card .avatar-check { width: 26px; height: 26px; top: -7px; right: -7px; }
+  .newgame-card .diff-grid { grid-template-columns: 1fr; gap: 8px; height: 100%; }
+  .newgame-card .diff-card { flex-direction: row; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px; }
+  .newgame-card .diff-card .diff-name { margin-top: 0; min-width: 84px; }
+  .newgame-card .diff-icon { flex: none; }
+  .newgame-card .newgame-actions { margin-top: 2px; }
+}
+@media (max-height: 400px) and (min-aspect-ratio: 5/4) {
+  .newgame-wrap, .school-wrap { padding-top: calc(var(--safe-t) + 6px); padding-bottom: calc(var(--safe-b) + 6px); }
+  .newgame-card, .school-card { padding: 12px 18px 14px; gap: 8px; }
+  .newgame-card h2, .school-card h2 { font-size: 23px; }
+  .school-steps { display: none; }
+  .newgame-card > .eyebrow { display: none; }
+  .newgame-card > .field:nth-child(5) { grid-row: 2 / span 2; }
+  .newgame-card h2 { margin-top: 0; }
+  .newgame-card { row-gap: 6px; }
+  .newgame-card .input { min-height: 44px; }
+  .newgame-card .diff-card { padding: 5px 10px; }
+  .newgame-card .btn-lg, .school-card .btn-lg { min-height: 48px; padding: 8px 22px 10px; }
+  .logo-lg { --lz: clamp(40px, 15vh, 96px); }
+  .title-center { gap: 8px; padding-top: calc(var(--safe-t) + 8px); padding-bottom: calc(var(--safe-b) + 28px); }
+  .title-tagline { display: none; }
+  .title-actions { gap: 8px; }
+  .title-actions .btn-lg { min-height: 46px; padding: 6px 12px 8px; font-size: 18px; }
+  .title-foot { bottom: calc(var(--safe-b) + 6px); }
+}

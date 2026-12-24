@@ -6,7 +6,9 @@ import { money, pct } from '../core/format';
 import type { ArchetypeId, BonusId, CaseSpecial, CaseType, CleanObjective, CleanResult, HandsOnPayout, Phase, SimEvent } from '../core/types';
 import { CASES, MASTERY_NAMES, MASTERY_PERKS } from '../data/cases';
 import { ARCHETYPES } from '../data/patients';
+import { platform } from '../platform';
 import * as sim from '../sim';
+import { store } from '../core/store';
 import { CASE_ICON, CASE_TONE, bonusText, caseOf, caseTile, tierMedal } from './casebits';
 import { h } from './dom';
 import { confetti, countUp, flyCoins, sfx, wait } from './fx';
@@ -212,6 +214,15 @@ export function showCleanResult(o: ResultOpts): Promise<void> {
   const wycEl = wyc.length && !o.school ? h('div.result-block.result-wyc', h('div.result-block-title', icon('clock'), 'While you were cleaning'), ...wyc) : null;
 
   const done = btn(o.primaryLabel ?? 'Done', { variant: 'primary', size: 'lg', block: true, iconRight: 'arrowRight' });
+  // the host may attach an optional extra on the tip (nothing in the normal build)
+  const extra = !o.school && !walkout && p.tip > 0 ? platform.offer('tip', {
+    amount: p.tip,
+    grant: () => {
+      if (!store.loaded) return;
+      sim.addBonus(store.state, p.tip, 'Tips');
+      store.commit({ saveNow: true });
+    },
+  }) : null;
   const body = h('div.result-body', { class: `tone-${CASE_TONE[ct]}` },
     h('div.result-top', { class: { 'has-ba': !!ba } }, ba?.el ?? null, h('div.col.gap-14', checklist, bonusEl)),
     facts,
@@ -225,7 +236,7 @@ export function showCleanResult(o: ResultOpts): Promise<void> {
   const m = openModal({
     hero,
     body,
-    actions: [done],
+    actions: extra ? [extra, done] : [done],
     size: 'lg',
     cls: 'modal-result',
     dismissable: false,

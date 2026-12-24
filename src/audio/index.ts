@@ -13,6 +13,8 @@ export interface AudioApi {
   loop(key: SfxKey, opts?: { volume?: number; rate?: number }): LoopHandle;
   music(key: MusicKey | null): void;
   preload(keys?: readonly string[]): Promise<void>;
+  /** Silence or restore the whole mix for a named reason (reasons stack; volume settings are kept). */
+  mute(reason: string, on: boolean): void;
 }
 
 export const audio: AudioApi = {
@@ -21,7 +23,10 @@ export const audio: AudioApi = {
   loop: engine.loop,
   music: engine.music,
   preload: engine.preload,
+  mute: engine.mute,
 };
 
 /** Debug/harness only, not part of the AudioApi contract: the live AudioContext state. */
 export const debugContextState = engine.contextState;
+/** Debug/harness only: the master gain right now (0 while muted), or null before init(). */
+export const debugMasterLevel = engine.masterLevel;

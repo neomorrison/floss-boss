@@ -2,6 +2,7 @@
 // cutting after opening or moving an office, city milestone cards, the parade at 100%, the Golden Molar
 // Gala (card, showcase clean, result), the credits, the Legacy page and the Retire / Keep running choice.
 // `checkCeremonies` runs from the hub frame and queues whatever the save says was not celebrated yet.
+import { platform } from '../platform';
 import { EMPLOYER_BOSS } from '../core/constants';
 import { money } from '../core/format';
 import { store } from '../core/store';
@@ -131,6 +132,7 @@ export function showPromotion(title: string): Promise<void> {
   focusSoon(next);
   sfx('promotion');
   if (!reducedMotion()) {
+    platform.celebrate();
     requestAnimationFrame(() => confetti(badge, 120));
     setTimeout(() => { if (m.open) confetti({ x: innerWidth * 0.2, y: innerHeight * 0.35 }, 50); }, 500);
     setTimeout(() => { if (m.open) confetti({ x: innerWidth * 0.8, y: innerHeight * 0.35 }, 50); }, 800);
@@ -372,7 +374,7 @@ export function showGalaResult(stars: number, quality: number, seconds: number, 
   });
   next.addEventListener('click', () => { sfx('ui_click'); m.close(); });
   focusSoon(next);
-  if (won) { sfx('fanfare_gala'); setTimeout(() => sfx('crowd_cheer'), 300); requestAnimationFrame(() => confetti(hero, 140)); }
+  if (won) { platform.celebrate(); sfx('fanfare_gala'); setTimeout(() => sfx('crowd_cheer'), 300); requestAnimationFrame(() => confetti(hero, 140)); }
   else sfx('event_bad', { volume: 0.7 });
   return m.closed;
 }

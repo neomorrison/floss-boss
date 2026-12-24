@@ -9,6 +9,7 @@ import { confetti, music, sfx } from '../fx';
 import { runClean } from '../handson';
 import { icon } from '../icons';
 import { openModal } from '../modal';
+import { platform } from '../../platform';
 import { bossPortrait, patientPortrait } from '../portrait';
 import { showCleanResult } from '../result';
 import { attempt } from '../safe';
@@ -116,6 +117,7 @@ export function showGraduation(): void {
     cls: 'modal-grad',
   });
   sfx('promotion');
+  platform.celebrate();
   requestAnimationFrame(() => confetti(hero, 110));
   take.addEventListener('click', () => { sfx('ui_click'); m.close(); go('hub'); });
 }

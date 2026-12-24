@@ -49,6 +49,7 @@ const TUTORIAL_STEPS = [
   'Select the scaler',
   'Scrape the yellow crust at the gumline',
   'Switch to the polisher and polish the brown stain',
+  // the push goes toward the gum: down on a lower gap, up on an upper one (see showTutorial)
   'Floss: press the glowing gap, push down through, then saw up and down',
   'Rinse the crumbs and paste, then suction them up',
   'Clean the rest, then press Done',
@@ -1716,6 +1717,7 @@ export class CleanController {
     const sc = this.scene;
     if (sc) for (const tv of sc.teeth) if (tv) tv.tm.highlight.value = 0;
     this.tutDep = -1;
+    let text = TUTORIAL_STEPS[this.tut];
     switch (this.tut) {
       case 1: {
         const d = this.model.tartar.find((x) => !x.popped && !x.hidden);
@@ -1740,12 +1742,14 @@ export class CleanController {
         if (!d) { this.tut++; this.showTutorial(); return; }
         this.focus(d.a);
         if (sc) { if (sc.teeth[d.a]) sc.teeth[d.a]!.tm.highlight.value = 1; if (sc.teeth[d.b]) sc.teeth[d.b]!.tm.highlight.value = 1; }
+        // floss threads toward the gum, which is up on the upper arch
+        if (this.model.placements[d.a]?.arch === 'upper') text = text.replace('push down through', 'push up through');
         break;
       }
       case 4: this.setView('lower'); this.tutWaterPeak = 0; break;
       case 5: this.setView('front'); break;
     }
-    this.hud.tutorial(this.tut + 1, TUTORIAL_STEPS.length, TUTORIAL_STEPS[this.tut], this.tutorialTarget());
+    this.hud.tutorial(this.tut + 1, TUTORIAL_STEPS.length, text, this.tutorialTarget());
   }
 
   private faceStain(i: number): number {

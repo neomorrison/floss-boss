@@ -14,6 +14,7 @@ import { resetLevelUps } from './levelup';
 import { enqueue, openModal } from './modal';
 import { attempt, tryRun } from './safe';
 import { toast } from './toasts';
+import { platform } from '../platform';
 import { btn } from './widgets';
 
 export function startNewGame(name: string, avatar: number, opts: { difficulty?: Difficulty; legacyPerks?: LegacyPerkId[]; slot?: SlotId } = {}): void {
@@ -73,6 +74,19 @@ export function showOffline(off: OfflineReport, cashBefore: number): void {
     cashDisplay.hold(cashBefore);
     const amount = h('div.offline-amount', coin(), h('span.num', money(off.credit)));
     const collect = btn('Collect', { variant: 'sun', size: 'lg', block: true, icon: 'wallet' });
+    let credit = off.credit;
+    // the host may attach an optional extra on the payout (nothing in the normal build)
+    const extra = platform.offer('away', {
+      amount: off.credit,
+      grant: () => {
+        if (!store.loaded || collected) return;
+        sim.addBonus(store.state, off.credit, 'While you were away');
+        store.commit({ saveNow: true });
+        credit = off.credit * 2;
+        const num = amount.querySelector('.num');
+        if (num) num.textContent = money(credit);
+      },
+    });
     const m = openModal({
       icon: 'clock',
       eyebrow: `Away for ${duration(off.hours * 60)}`,
@@ -82,7 +96,7 @@ export function showOffline(off: OfflineReport, cashBefore: number): void {
         amount,
         h('div.row.gap-6.small.faint', { style: 'justify-content:center' }, icon('info'), 'Earnings stop growing after 12 hours away.'),
       ),
-      actions: [collect],
+      actions: extra ? [extra, collect] : [collect],
       size: 'sm',
       onClose: () => cashDisplay.release(),
     });
@@ -96,7 +110,7 @@ export function showOffline(off: OfflineReport, cashBefore: number): void {
         const n = 10;
         let paid = 0;
         await flyCoins(amount, target, n, (i, total) => {
-          const amt = i === total - 1 ? off.credit - paid : off.credit / total;
+          const amt = i === total - 1 ? credit - paid : credit / total;
           paid += amt;
           cashDisplay.add(amt);
           if (i % 2 === 0) sfx('coins', { volume: 0.6 });
