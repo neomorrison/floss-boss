@@ -17,6 +17,7 @@
 import LZString from 'lz-string';
 import type { GameState } from './types';
 import { DISTRICTS } from '../data/city';
+import { storage } from './storage';
 
 export const SAVE_VERSION = 1;
 const PREFIX = 'fb_s';
@@ -40,13 +41,13 @@ export interface SlotInfo { slot: SlotId; exists: boolean; savedAt: number; head
 
 export function activeSlot(): SlotId {
   try {
-    const v = Number(localStorage.getItem(LS_SLOT));
+    const v = Number(storage.getItem(LS_SLOT));
     if (v === 1 || v === 2 || v === 3) return v;
   } catch { /* ignore */ }
   return 1;
 }
 export function setActiveSlot(slot: SlotId): void {
-  try { localStorage.setItem(LS_SLOT, String(slot)); } catch { /* ignore */ }
+  try { storage.setItem(LS_SLOT, String(slot)); } catch { /* ignore */ }
 }
 
 function headOf(state: GameState): SlotHead {
@@ -123,6 +124,7 @@ function trimmedForCookie(state: GameState): string | null {
 }
 
 function clearCookieSave(): void {
+  if (!storage.cookies) return;
   const c = getCookies();
   for (const k of Object.keys(c)) if (k.startsWith(PREFIX) || k === META) setCookie(k, '', 0);
 }
@@ -142,6 +144,7 @@ function writeCookies(data: string, savedAt: number, slot: SlotId): boolean {
 }
 
 function readCookies(): { data: string; savedAt: number; slot: SlotId } | null {
+  if (!storage.cookies) return null;
   const c = getCookies();
   const meta = c[META];
   if (!meta) return null;
@@ -166,15 +169,17 @@ export function saveGame(state: GameState, slot: SlotId = activeSlot()): SaveInf
   let cookie = false;
   let local = false;
   const full = encodeSave(state);
-  try {
-    const compact = trimmedForCookie(state);
-    if (compact) cookie = writeCookies(compact, savedAt, slot);
-    else clearCookieSave();
-  } catch (e) {
-    console.warn('cookie save failed', e);
+  if (storage.cookies) {
+    try {
+      const compact = trimmedForCookie(state);
+      if (compact) cookie = writeCookies(compact, savedAt, slot);
+      else clearCookieSave();
+    } catch (e) {
+      console.warn('cookie save failed', e);
+    }
   }
   try {
-    localStorage.setItem(lsKey(slot), JSON.stringify({ savedAt, data: full, head: headOf(state) }));
+    storage.setItem(lsKey(slot), JSON.stringify({ savedAt, data: full, head: headOf(state) }));
     local = true;
   } catch {
     /* private mode or quota */
@@ -186,7 +191,7 @@ export function loadGame(slot: SlotId = activeSlot()): GameState | null {
   const fromCookie = (() => { try { const c = readCookies(); return c && c.slot === slot ? c : null; } catch { return null; } })();
   const fromLocal = (() => {
     try {
-      const raw = localStorage.getItem(lsKey(slot));
+      const raw = storage.getItem(lsKey(slot));
       if (!raw) return null;
       const o = JSON.parse(raw) as { savedAt: number; data: string };
       return o && o.data ? o : null;
@@ -218,14 +223,14 @@ export function deleteSave(slot: SlotId = activeSlot()): void {
     const cookie = readCookies();
     if (!cookie || cookie.slot === slot) clearCookieSave();
   } catch { /* ignore */ }
-  try { localStorage.removeItem(lsKey(slot)); } catch { /* ignore */ }
+  try { storage.removeItem(lsKey(slot)); } catch { /* ignore */ }
 }
 
 /** Every slot with its summary (decodes a slot only when its head is missing, for saves made before slots). */
 export function listSlots(): SlotInfo[] {
   return SLOT_IDS.map((slot) => {
     try {
-      const raw = localStorage.getItem(lsKey(slot));
+      const raw = storage.getItem(lsKey(slot));
       if (raw) {
         const o = JSON.parse(raw) as { savedAt: number; data: string; head?: SlotHead };
         if (o && o.data) {
@@ -271,12 +276,12 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 export function loadSettings(): Settings {
   try {
-    const raw = localStorage.getItem(LS_SETTINGS);
+    const raw = storage.getItem(LS_SETTINGS);
     return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
 }
 export function saveSettings(s: Settings): void {
-  try { localStorage.setItem(LS_SETTINGS, JSON.stringify(s)); } catch { /* ignore */ }
+  try { storage.setItem(LS_SETTINGS, JSON.stringify(s)); } catch { /* ignore */ }
 }

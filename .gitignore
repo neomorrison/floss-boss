@@ -7,3 +7,5 @@ art/audio/raw
 art/blender/*.blend1
 __pycache__
 .claude
+dist-crazygames
+dist-crazygames-basic

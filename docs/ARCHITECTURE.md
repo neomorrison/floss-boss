@@ -10,6 +10,10 @@ Vite + TypeScript (strict) + three.js. Static site deployed to GitHub Pages from
 | `npm run typecheck` | `tsc --noEmit`, must pass before any hand-off |
 | `npm test` | vitest (`tests/**/*.test.ts`) |
 | `npm run build` | typecheck + production build to `dist/` |
+| `npm run build:crazygames` | typecheck + the CrazyGames build with ads to `dist-crazygames/`, then `tools/check-builds.mjs` (see `docs/CRAZYGAMES.md`) |
+| `npm run build:crazygames:basic` | the same without any ad code to `dist-crazygames-basic/`, for a CrazyGames Basic Launch |
+| `npm run check:builds` | scans the built folders: no portal code in `dist/`, no outside hosts in the CrazyGames builds |
+| `node tools/portal-covers.mjs` | makes the CrazyGames cover images from real gameplay (see `portal/crazygames/README.md`) |
 | `npm run balance` | headless economy simulation with bot strategies (`tools/balance.ts`) |
 | `node tools/snap.mjs --path "/harness/clean.html" --wait 4000 --shot out/clean.png` | headless Chrome screenshot (WebGL and rAF work). Read the PNG to see it. See the header of tools/snap.mjs for step files (`--steps tools/steps/x.json`), `--mobile` (390x844 touch) and `--size WxH`. |
 | `"C:/Program Files/Blender Foundation/Blender 5.1/blender.exe" --background --factory-startup --python art/blender/<set>/build.py` | headless Blender model build |
@@ -29,6 +33,7 @@ Each module has one owner during the parallel build. Never edit a file you do no
 | `src/clinic/*`, `harness/clinic.*`, `tests/clinic*.test.ts` | clinic builder | the 3D office diorama and its layouts |
 | `src/ui/*`, `src/main.ts`, `src/styles/*`, `index.html`, `tests/ui*.test.ts` | UI builder | app shell, game loop, every screen and modal, design system |
 | `src/audio/*`, `public/audio/*`, `art/audio/*` | audio builder | Web Audio engine, SFX and music files |
+| `src/platform/*`, `src/main.crazygames.ts`, `src/boot.ts`, `tests/platform*.test.ts` | UI builder | the host interface (`platform`), and the CrazyGames implementation that only the portal entry imports |
 | `art/blender/mouth/*`, mouth + tool models in `public/models/`, their thumbs | art-mouth builder | teeth, gums, tongue, mouth frame, tartar, debris, tools |
 | `art/blender/clinic/*`, clinic + people models in `public/models/`, their thumbs | art-clinic builder | furniture, equipment, people |
 | `public/img/*` except `thumbs/`, `art/2d/*` | art-2d builder | portraits, staff, avatars, boss, title art |
@@ -45,6 +50,9 @@ sim ──> core (not renderer/assets), data
 - `src/clean/dirt.ts` (the dirt model and scoring) is pure too, so it can be unit tested.
 - Every module must survive missing art: a GLB that 404s becomes a procedural placeholder, a missing portrait becomes a CSS avatar with initials, a missing sound is silent or synthesized.
 - One WebGL renderer: use `core/renderer.ts` (`getRenderer`, `attachRenderer`). The clinic view and the clean scene take turns owning the canvas.
+- Hosts: game code may import `src/platform/index.ts` (the `platform` object, a no-op on the normal site) and nothing under `src/platform/crazygames/`. Only `src/main.crazygames.ts` imports that folder, which is how the normal bundle stays free of SDK and ad code. Ad wording and ad buttons live there too, never in `src/ui`.
+- Storage: saves, settings and legacy data go through `core/storage.ts`, never `localStorage` directly, so a host can swap the backend before boot.
+- The public name comes from `brand.json` through `core/brand.ts` (see `docs/BRAND.md`).
 
 ## State flow
 
@@ -82,8 +90,8 @@ Location tabs when more than one location.
 
 ## Debug hooks (for headless tests)
 
-- `window.__fb` (main.ts, every build): `{ store, sim, debug: { newGame(), grant(cash), setLevel(n), skipSchool(), openPractice(), goto(screen), speed(n), fastForward(minutes), clean(patientId?) } }`.
-- Also on `__fb.debug`: `mastery(caseType, n)`, `patient(caseType, twists, bonus)`, `showResult({...})`, `levelUp(n)`, `huddle(eventIds?)`, `event(eventId, clinicIndex?)`, `perks(staffId?, open?)`, `owner(tier, cash?)`, `location(tier)`, `raise()`, `quit()`, and the end game: `city(pct)`, `milestone(pct)`, `milestoneCard(pct)`, `gala()`, `galaResult(won, finale)`, `promote(title)`, `difficulty(id)`, `distress(n)`, `ribbon(kind)`, `parade()`, `credits()`, `legacyPage()`, `choice()`, `legacy(points)`, `vip()`.
+- `window.__fb` (boot.ts, every build): `{ store, sim, debug: { newGame(), grant(cash), setLevel(n), skipSchool(), openPractice(), goto(screen), speed(n), fastForward(minutes), clean(patientId?) } }`.
+- Also on `__fb.debug`: `mastery(caseType, n)`, `patient(caseType, twists, bonus)`, `showResult({...})`, `levelUp(n)`, `huddle(eventIds?)`, `event(eventId, clinicIndex?)`, `perks(staffId?, open?)`, `owner(tier, cash?)`, `location(tier)`, `raise()`, `quit()`, and the end game: `city(pct)`, `milestone(pct)`, `milestoneCard(pct)`, `gala()`, `galaResult(won, finale)`, `promote(title)`, `difficulty(id)`, `distress(n)`, `ribbon(kind)`, `parade()`, `credits()`, `legacyPage()`, `choice()`, `legacy(points)`, `vip()`, `audio()` (context state and master level, 0 while muted).
 - `window.__fbClean` while a clean is running: `{ summary(), cheat(fraction), finish(), done(), skipIntro(), setTool(slot), memory() }`.
 - `window.__fbClinic` while the clinic view is mounted: `{ camera, scene, pick(x, y) }`.
 

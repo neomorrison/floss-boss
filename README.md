@@ -82,6 +82,15 @@ npm run balance    # headless economy run with bot strategies
 
 Pushes to `main` run the tests, build and deploy to GitHub Pages.
 
+There is also a separate build for the CrazyGames portal, with their SDK, cloud saves and ads. None of it is in the normal build.
+
+```bash
+npm run build:crazygames:basic   # dist-crazygames-basic/, no ads (for a Basic Launch)
+npm run build:crazygames         # dist-crazygames/, with ads
+```
+
+See [docs/CRAZYGAMES.md](docs/CRAZYGAMES.md) for the rules checklist and [docs/BRAND.md](docs/BRAND.md) for renaming the game.
+
 ## Project structure
 
 ```
@@ -91,11 +100,13 @@ src/
   clinic/     the 3D office diorama, layouts, people
   ui/         app shell, screens, panels, modals
   audio/      Web Audio engine and synth fallback
+  platform/   host interface (a no-op on the web), CrazyGames implementation
   core/       shared types, mouth geometry, RNG, save, renderer
   data/       catalogs: cases, tools, staff, offices, city
 art/blender/  headless Blender model builds
 tools/        balance bots, headless screenshot script
-docs/         DESIGN.md, ARCHITECTURE.md, COPY.md
+docs/         DESIGN.md, ARCHITECTURE.md, COPY.md, CRAZYGAMES.md, BRAND.md, NAMES.md
+portal/       store listing text and cover images
 ```
 
 ## Contributing

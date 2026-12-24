@@ -1,5 +1,6 @@
 // Legacy (New Game+) state that survives across runs (DESIGN 11.4). Stored apart from the run save,
 // in localStorage with a small cookie copy, so starting a new game never wipes it.
+import { storage } from './storage';
 import type { LegacyPerkId } from './types';
 
 export interface LegacyState {
@@ -23,11 +24,11 @@ function cookiePath(): string {
 
 export function loadLegacy(): LegacyState {
   try {
-    const raw = typeof localStorage !== 'undefined' ? localStorage.getItem(LS_KEY) : null;
+    const raw = storage.getItem(LS_KEY);
     if (raw) return { ...EMPTY, ...JSON.parse(raw) };
   } catch { /* ignore */ }
   try {
-    if (typeof document !== 'undefined') {
+    if (storage.cookies && typeof document !== 'undefined') {
       const m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE + '=([^;]*)'));
       if (m) return { ...EMPTY, ...JSON.parse(decodeURIComponent(m[1])) };
     }
@@ -37,8 +38,8 @@ export function loadLegacy(): LegacyState {
 
 export function saveLegacy(l: LegacyState): void {
   const json = JSON.stringify(l);
-  try { localStorage.setItem(LS_KEY, json); } catch { /* ignore */ }
+  try { storage.setItem(LS_KEY, json); } catch { /* ignore */ }
   try {
-    if (typeof document !== 'undefined') document.cookie = `${COOKIE}=${encodeURIComponent(json)}; max-age=315360000; path=${cookiePath()}; SameSite=Lax`;
+    if (storage.cookies && typeof document !== 'undefined') document.cookie = `${COOKIE}=${encodeURIComponent(json)}; max-age=315360000; path=${cookiePath()}; SameSite=Lax`;
   } catch { /* ignore */ }
 }

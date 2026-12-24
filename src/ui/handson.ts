@@ -14,6 +14,7 @@ import { cashDisplay } from './hud';
 import { icon } from './icons';
 import { showLevelUp } from './levelup';
 import { noDash } from './logic';
+import { platform } from '../platform';
 import { patientPortrait } from './portrait';
 import { showCleanResult } from './result';
 import { attempt, tryRun } from './safe';
@@ -23,6 +24,12 @@ import { btn, stars } from './widgets';
 let cleaning = false;
 export function isCleaning(): boolean {
   return cleaning;
+}
+
+let activePause: ((p: boolean) => void) | null = null;
+/** Pause or resume the clean in progress, if there is one (the scene runs its own loop). */
+export function pauseClean(p: boolean): void {
+  try { activePause?.(p); } catch { /* ignore */ }
 }
 
 let bridge: HubBridge | null = null;
@@ -63,6 +70,7 @@ export async function runClean(setup: CleanSetup, opts: { onQuick?: () => void }
   let result: CleanResult;
   if (started.ok) {
     const session = started.value;
+    activePause = (p) => session.pause(p || document.hidden);
     const onVis = () => { try { session.pause(document.hidden); } catch { /* ignore */ } };
     document.addEventListener('visibilitychange', onVis);
     try {
@@ -72,6 +80,7 @@ export async function runClean(setup: CleanSetup, opts: { onQuick?: () => void }
       result = abortResult(setup);
     }
     document.removeEventListener('visibilitychange', onVis);
+    activePause = null;
     try { session.dispose(); } catch (e) { console.error(e); }
   } else {
     console.warn('[ui] clean scene unavailable', started.error);
@@ -148,6 +157,8 @@ export async function cleanPatient(patientId: string, hub: HubBridge): Promise<v
     events: out.events, phase: s.phase, ownedClinicIds: ownedIds(),
     caseType: setup.caseType, bonus: setup.bonus, special: setup.special, rules: setup.rules,
   });
+  // the patient is paid and gone: a natural pause before the next one
+  await platform.breakPoint('clean');
   if (after.level > before.level) showLevelUp(after.level);
   // the next patient may already be seated after the fast-forward
   hub.chairAttention();

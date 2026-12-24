@@ -1,0 +1,27 @@
+/* CrazyGames build only: safe areas, the cover that blocks the game while an ad is requested or showing,
+   and the optional ad offer button on payout screens. */
+
+/* The game runs in an iframe, where env(safe-area-inset-*) is not reliable. The SDK sets these variables
+   with the part of each inset that covers the game (CrazyGames app, notches). */
+html:root {
+  --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+.cg-cover {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(16, 42, 46, .35);
+  touch-action: none; cursor: wait;
+}
+.cg-cover-note {
+  margin-bottom: max(18px, var(--safe-b, 0px));
+  padding: 6px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, .92); color: var(--ink-2, #35555a);
+  font-weight: 800; font-size: 13px; letter-spacing: .04em;
+}
+.cg-offer .icon { width: 18px; height: 18px; }
+.cg-offer.is-done { opacity: .75; }
+.cg-offer .btn-sub { font-size: 12px; }

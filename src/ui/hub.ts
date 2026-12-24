@@ -30,6 +30,7 @@ import { myDay, type MyDay } from './mgrlogic';
 import { locationTally } from './events';
 import { clearNotices, noticeOpen, notify, pumpNotices } from './notices';
 import { autoPauseOn, holdReason, tallyView } from './pause';
+import { platform } from '../platform';
 import { checkCeremonies, createGalaCard } from './ceremony';
 import { cityStatus, trophySummary } from './endgame';
 import { distressInfo } from './endlogic';
@@ -46,6 +47,12 @@ const NAV: NavItem[] = [
   { id: 'goals', label: 'Goals', icon: 'goals' },
   { id: 'settings', label: 'Settings', icon: 'settings' },
 ];
+
+let clockRunning = false;
+/** True while the hub is on screen and its game clock is advancing (nothing holds it). */
+export function hubClockRunning(): boolean {
+  return clockRunning;
+}
 
 export function hubScreen(): Screen {
   music('music_clinic');
@@ -348,7 +355,7 @@ export function hubScreen(): Screen {
       sfx('day_end');
       // events raised while closing (achievements, level ups) show once the report is dismissed,
       // then the owner's Morning Huddle
-      void showDayReport(report, { mine, autoClaimed }).then(() => {
+      void showDayReport(report, { mine, autoClaimed }).then(() => platform.breakPoint('day')).then(() => {
         const ev = report.events ?? [];
         if (ev.length) bus.emit('sim:events', ev);
         if (store.loaded && store.state.phase === 'owner') queueHuddle();
@@ -386,6 +393,7 @@ export function hubScreen(): Screen {
     // chosen speed (s.speed is never touched here)
     const hold = holdReason({ cleaning, hidden: document.hidden, notice: noticeOpen(), huddle: huddleHold, modals: modals.count, panel: !!panels.current });
     const paused = hold !== null;
+    clockRunning = !paused && !s.dayOver && s.speed > 0 && s.phase !== 'school';
     if (!paused && !s.dayOver && s.speed > 0 && s.phase !== 'school') {
       const minutes = (dt / REAL_SEC_PER_GAME_MIN) * s.speed;
       const events = attempt(() => sim.tick(s, minutes), [] as SimEvent[], 'tick');
@@ -439,6 +447,7 @@ export function hubScreen(): Screen {
     onState,
     dispose() {
       disposed = true;
+      clockRunning = false;
       clearNotices();
       setPanelOpener(null);
       setHubBridge(null);

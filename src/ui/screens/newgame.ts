@@ -15,7 +15,7 @@ import { avatarPortrait } from '../portrait';
 import { titleBackdrop } from './title';
 import { btn } from '../widgets';
 
-const NAME_IDEAS = ['Alex', 'Sam', 'Jordan', 'Riley', 'Casey', 'Morgan', 'Quinn', 'Robin'];
+export const NAME_IDEAS = ['Alex', 'Sam', 'Jordan', 'Riley', 'Casey', 'Morgan', 'Quinn', 'Robin'];
 
 const DIFF_ICON: Record<Difficulty, string> = { relaxed: 'heart', standard: 'target', veteran: 'bolt' };
 
