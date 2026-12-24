@@ -379,3 +379,34 @@
   .slot-grid { grid-template-columns: 1fr; }
   .slot-card-empty { min-height: 160px; }
 }
+
+/* ------------------------------------------------------------ short landscape frames: heroes shrink so the body and the buttons fit */
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  .modal-wrap { padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + 12px) calc(var(--safe-b) + 8px) calc(var(--safe-l) + 12px); }
+  .modal { border-radius: 24px; }
+  .modal-head { padding: 12px 14px 6px 18px; gap: 12px; }
+  .modal-icon { width: 40px; height: 40px; border-radius: 13px; }
+  .modal-icon .icon { width: 22px; height: 22px; }
+  .modal-title, .modal-notice .modal-title { font-size: 23px; }
+  .modal-body { padding: 6px 18px 12px; }
+  .modal-hero + .modal-body { padding-top: 10px; }
+  .modal-foot { padding: 8px 18px 12px; }
+  .modal-foot .btn-lg { min-height: 50px; padding: 8px 24px 10px; font-size: 20px; }
+  .result-hero { gap: 6px; }
+  .result-star { width: 40px; height: 40px; }
+  .result-title { font-size: 26px; }
+  .result-body { gap: 10px; }
+  .report-hero { padding: 10px 18px; gap: 12px; }
+  .report-hero h2 { font-size: 23px; }
+  .report-cal { width: 52px; height: 56px; border-radius: 15px; }
+  .report-cal b { font-size: 24px; }
+  .lvl-burst { height: 96px; }
+  .lvl-badge { width: 78px; height: 78px; box-shadow: 0 4px 0 rgba(0, 0, 0, .25), 0 0 0 6px rgba(255, 255, 255, .6); }
+  .lvl-badge-label { font-size: 11px; }
+  .lvl-badge-num { font-size: 36px; }
+  .grad-hero { height: 108px; }
+  .grad-cap { top: 8px; width: 46px; height: 46px; }
+  .grad-cap .icon { width: 26px; height: 26px; }
+  .offline-amount { padding: 8px 20px; }
+  .offline-amount .num { font-size: 32px; }
+}

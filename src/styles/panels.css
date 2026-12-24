@@ -366,3 +366,22 @@ button.office-op:hover { transform: translateY(-2px); border-color: var(--mint);
 .pay-policy-icon .icon { width: 22px; height: 22px; }
 .pay-policy-mgr { display: inline-flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 13px; font-weight: 800; color: var(--teal-d); }
 .pay-policy-mgr .icon { width: 16px; height: 16px; flex: none; }
+
+/* ------------------------------------------------------------ short landscape frames: the sheet runs from the slim HUD to the dock */
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  .panel { top: calc(var(--safe-t) + 62px); bottom: calc(var(--safe-b) + var(--nav-h) + 14px); width: min(1100px, calc(100vw - 20px)); border-radius: 22px; }
+  .panel-head { padding: 7px 10px 7px 14px; gap: 10px; }
+  .panel-head .btn-icon { min-height: 40px; min-width: 40px; width: 40px; }
+  .panel-icon { width: 36px; height: 36px; border-radius: 12px; box-shadow: 0 2px 0 var(--mint-dd); }
+  .panel-icon .icon { width: 20px; height: 20px; }
+  .panel-title { font-size: 22px; }
+  .panel-body { padding: 12px 14px 18px; }
+  .panel-cash, .panel-points { height: 36px; padding: 0 10px; }
+  .panel-cash .coin { width: 20px; height: 20px; }
+  .panel-cash .num, .panel-points .num { font-size: 17px; }
+}
+@media (max-height: 400px) and (min-aspect-ratio: 5/4) {
+  .panel { top: calc(var(--safe-t) + 54px); bottom: calc(var(--safe-b) + var(--nav-h) + 10px); }
+  .panel-head { padding: 5px 8px 5px 12px; }
+  .panel-title { font-size: 20px; }
+}

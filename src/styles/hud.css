@@ -402,3 +402,93 @@
 .hud-day { white-space: nowrap; }
 .hud-focus { color: var(--gum-d); }
 @media (max-width: 640px) { .hud-focus { display: none; } }
+
+/* ------------------------------------------------------------ short landscape frames (phones on their side, small embeds such as 800x450):
+   one slim HUD row, a lower dock and a tighter Your chair card, so the clinic and the panels get the height */
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
+  :root { --nav-h: 60px; }
+  .hub-top { top: calc(var(--safe-t) + 8px); left: calc(var(--safe-l) + 10px); right: calc(var(--safe-r) + 10px); gap: 6px; }
+  .hud { gap: 8px; flex-wrap: nowrap; }
+  .hud-left, .hud-right { gap: 8px; }
+  .hud-pill { min-height: 48px; padding: 4px 10px; border-radius: 18px; }
+  .hud-cash { min-width: 0; padding-right: 14px; }
+  .hud-cash .coin { width: 28px; height: 28px; }
+  .hud-cash-num { font-size: 24px; }
+  .hud-rating { gap: 4px; }
+  .hud-rating .hud-stars { display: none; }
+  .hud-rating .hud-star-one { display: inline-grid; }
+  .hud-rating .num { font-size: 19px; }
+  .hud-level { min-width: 0; gap: 10px; flex: 0 1 auto; }
+  .hud-lvl-badge { width: 40px; height: 40px; }
+  .hud-lvl-badge .icon { width: 19px; height: 19px; top: -5px; right: -5px; }
+  .hud-lvl-num { font-size: 19px; }
+  .hud-lvl-body { gap: 4px; }
+  .hud-title { max-width: 140px; }
+  .hud-time { gap: 10px; padding-right: 5px; flex: 0 0 auto; }
+  .hud-time-text { min-width: 84px; }
+  .hud-clock { font-size: 19px; }
+  .hud-speed { gap: 2px; }
+  .hud-speed-btn { width: 42px; height: 40px; }
+  .hub-hint { font-size: 13px; padding: 6px 12px 6px 10px; }
+  .loc-tab { min-height: 36px; font-size: 14px; padding: 0 12px; }
+  .layer-toast { top: calc(var(--safe-t) + 66px); }
+  .hud-over-modal .modal-wrap { padding-top: calc(var(--safe-t) + 64px); }
+
+  .hub-bottom { left: calc(var(--safe-l) + 10px); right: auto; bottom: calc(var(--safe-b) + var(--nav-h) + 16px); width: min(350px, calc(100vw - 20px)); gap: 8px; }
+  .chair-card { padding: 10px 12px 12px; gap: 6px; }
+  .chair-card.is-compact { padding: 8px 12px; }
+  .chair-case { margin: -10px -12px 0; padding: 6px 10px 6px 12px; gap: 10px; }
+  .chair-case-name { font-size: 17px; }
+  .chair-case-blurb { display: none; }
+  .chair-body { gap: 10px; }
+  .chair-card .chair-portrait { --pz: 44px !important; }
+  .chair-name { font-size: 17px; margin-bottom: 3px; }
+  .chair-bonus, .chair-rule { padding: 4px 10px; font-size: 12.5px; border-radius: 10px; }
+  .chair-actions { gap: 8px; }
+  .chair-actions .btn { min-height: 46px; padding-top: 6px; padding-bottom: 8px; }
+  .chair-info-icon { width: 38px; height: 38px; border-radius: 12px; }
+  .chair-info-title { font-size: 16px; }
+  .practice-card { padding: 10px 12px 12px; gap: 8px; }
+
+  .dock { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(var(--safe-b) + 8px); gap: 2px; padding: 4px; border-radius: 22px; max-width: calc(100vw - 16px); }
+  .dock-btn { flex: 0 1 auto; width: 72px; min-height: 50px; padding: 4px; gap: 2px; border-radius: 18px; font-size: 12px; }
+  .dock-icon .icon { width: 23px; height: 23px; }
+  .dock.is-owner .dock-btn { width: 66px; }
+  .dock.is-owner .dock-label { font-size: 11.5px; display: block; }
+  .board-inner { padding-top: calc(var(--safe-t) + 110px); padding-bottom: calc(var(--safe-b) + 90px); }
+}
+/* short and narrow (phones on their side): the XP bar gives way so the HUD stays on one row */
+@media (max-height: 560px) and (min-aspect-ratio: 5/4) and (max-width: 760px) {
+  .hud-lvl-body { display: none; }
+  .hud-level { padding: 4px; flex: none; }
+  .hud-cash { flex: 0 1 auto; }
+  .hud-time { flex: 0 0 auto; justify-content: flex-start; }
+  .hud-time-text { min-width: 76px; }
+  .hud-speed-btn { width: 40px; }
+  .dock-btn, .dock.is-owner .dock-btn { flex: 1 1 0; width: auto; min-width: 0; }
+  .dock { left: calc(var(--safe-l) + 8px); right: calc(var(--safe-r) + 8px); transform: none; max-width: none; }
+}
+/* the lowest frames (phone browsers on their side, about 340 to 400 high): bonus and 5 star target share a row */
+@media (max-height: 400px) and (min-aspect-ratio: 5/4) {
+  :root { --nav-h: 54px; }
+  .hub-top { top: calc(var(--safe-t) + 6px); }
+  .hud-pill { min-height: 44px; padding: 2px 10px; }
+  .hud-speed-btn { height: 38px; }
+  .hud-lvl-badge { width: 38px; height: 38px; }
+  .dock { bottom: calc(var(--safe-b) + 6px); }
+  .dock-btn { min-height: 44px; }
+  .hub-bottom { width: min(450px, calc(100vw - 20px)); bottom: calc(var(--safe-b) + var(--nav-h) + 12px); }
+  .hub-hint { margin: 0 0 0 auto; max-width: calc(100vw - 480px); }
+  .chair-card:has(.chair-case) { display: grid; grid-template-columns: fit-content(55%) minmax(0, 1fr); gap: 4px 6px; padding: 8px 10px 9px; }
+  .chair-case .case-tile { --cz: 34px !important; }
+  .chair-card:has(.chair-case) > * { grid-column: 1 / -1; }
+  .chair-card:has(.chair-case) > .chair-bonus:has(+ .chair-rule) { grid-column: 1; }
+  .chair-card:has(.chair-case) > .chair-bonus + .chair-rule { grid-column: 2; }
+  .chair-case { margin: -8px -10px 0; padding: 4px 10px; }
+  .chair-card .chair-portrait { --pz: 40px !important; }
+  .chair-name { font-size: 16px; margin-bottom: 2px; }
+  .chair-bonus, .chair-rule { padding: 3px 8px; font-size: 12px; }
+  .chair-actions .btn { min-height: 44px; padding-top: 4px; padding-bottom: 6px; }
+  .layer-toast { top: calc(var(--safe-t) + 58px); }
+  .hud-over-modal .modal-wrap { padding-top: calc(var(--safe-t) + 56px); }
+}
